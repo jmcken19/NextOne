@@ -176,30 +176,44 @@
       background: rgba(10, 17, 29, 0.64);
       color: var(--white);
       cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease-out;
     }
-    .hero-video-control::before {
+    .hero-video-control::before,
+    .hero-video-control::after {
       content: '';
       position: absolute;
       top: 50%;
       left: 50%;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease-out;
+    }
+    .hero-video-control::before {
       width: 0;
       height: 0;
       border-block: 6px solid transparent;
       border-left: 9px solid currentColor;
       transform: translate(-40%, -50%);
     }
-    .hero-video-control[aria-label="Pause video"]::before {
+    .hero-video-control::after {
       width: 11px;
       height: 12px;
-      border: 0;
       border-inline: 3px solid currentColor;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+    }
+    .hero-video-control[aria-label="Pause video"]::before {
+      opacity: 0;
+      transform: translate(-40%, -50%) scale(0.8);
+    }
+    .hero-video-control[aria-label="Pause video"]::after {
+      opacity: 1;
       transform: translate(-50%, -50%);
     }
     .hero-video-control:hover {
       border-color: rgba(255, 255, 255, 0.72);
       background: rgba(10, 17, 29, 0.9);
     }
+    .hero-video-control:active { transform: scale(0.94); }
     .hero-video-control:focus-visible { outline-color: var(--white); }
     @keyframes heroScrollBounce {
       0%, 100% { transform: translateX(-50%) translateY(0); }
