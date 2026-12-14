@@ -168,18 +168,38 @@
       z-index: 2;
       right: max(16px, env(safe-area-inset-right));
       bottom: 16px;
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      border-radius: 6px;
-      background: #10192b;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 50%;
+      background: rgba(10, 17, 29, 0.64);
       color: var(--white);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
       cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    .hero-video-control:hover { background: #233555; }
+    .hero-video-control::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-block: 6px solid transparent;
+      border-left: 9px solid currentColor;
+      transform: translate(-40%, -50%);
+    }
+    .hero-video-control[aria-label="Pause video"]::before {
+      width: 11px;
+      height: 12px;
+      border: 0;
+      border-inline: 3px solid currentColor;
+      transform: translate(-50%, -50%);
+    }
+    .hero-video-control:hover {
+      border-color: rgba(255, 255, 255, 0.72);
+      background: rgba(10, 17, 29, 0.9);
+    }
     .hero-video-control:focus-visible { outline-color: var(--white); }
     @keyframes heroScrollBounce {
       0%, 100% { transform: translateX(-50%) translateY(0); }
@@ -491,7 +511,7 @@
         <polyline points="6 9 12 15 18 9"/>
       </svg>
     </a>
-    <button class="hero-video-control" type="button" hidden>Play video</button>
+    <button class="hero-video-control" type="button" aria-label="Play video" title="Play video" hidden></button>
   </section>
 
   <!-- ░░ ABOUT ░░ -->
@@ -657,6 +677,11 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let covered, ticking = false, pausedByVisitor = false;
 
+      const setControlLabel = (label) => {
+        control.setAttribute('aria-label', label);
+        control.title = label;
+      };
+
       const syncPlayback = () => {
         control.hidden = motion.matches;
         if (motion.matches || covered || pausedByVisitor || document.hidden) {
@@ -664,14 +689,14 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
           return;
         }
         if (!video.hasAttribute('src')) video.src = video.dataset.src;
-        video.play().catch(() => { control.textContent = 'Play video'; });
+        video.play().catch(() => setControlLabel('Play video'));
       };
 
       video.addEventListener('playing', () => {
         video.classList.add('is-playing');
-        control.textContent = 'Pause video';
+        setControlLabel('Pause video');
       });
-      video.addEventListener('pause', () => { control.textContent = 'Play video'; });
+      video.addEventListener('pause', () => setControlLabel('Play video'));
       control.addEventListener('click', () => {
         pausedByVisitor = !video.paused;
         syncPlayback();
