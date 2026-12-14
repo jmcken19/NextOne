@@ -176,6 +176,7 @@
       background: rgba(10, 17, 29, 0.64);
       color: var(--white);
       cursor: pointer;
+      touch-action: manipulation;
       transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease-out;
     }
     .hero-video-control::before,
@@ -209,9 +210,11 @@
       opacity: 1;
       transform: translate(-50%, -50%);
     }
-    .hero-video-control:hover {
-      border-color: rgba(255, 255, 255, 0.72);
-      background: rgba(10, 17, 29, 0.9);
+    @media (hover: hover) and (pointer: fine) {
+      .hero-video-control:hover {
+        border-color: rgba(255, 255, 255, 0.72);
+        background: rgba(10, 17, 29, 0.9);
+      }
     }
     .hero-video-control:active { transform: scale(0.94); }
     .hero-video-control:focus-visible { outline-color: var(--white); }
@@ -458,6 +461,14 @@
 
     @media (max-width: 480px) {
       .hero-headline { letter-spacing: -0.03em; }
+    }
+
+    @media (orientation: landscape) and (max-height: 32rem) {
+      .hero-video-control {
+        top: calc(var(--nav-h) + 8px);
+        bottom: auto;
+      }
+      .hero-inner { padding-inline: 48px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
