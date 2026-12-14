@@ -516,7 +516,7 @@
   <!-- ░░ HERO ░░ -->
   <main id="main-content" tabindex="-1">
   <section id="hero" aria-label="Introduction">
-    <video class="hero-video" muted loop playsinline preload="none" poster="./assets/hero-poster.jpg"
+    <video class="hero-video" autoplay muted loop playsinline preload="none" poster="./assets/hero-poster.jpg"
       data-src="./assets/hero-loop.mp4" aria-hidden="true"></video>
     <div class="container">
       <div class="hero-inner">
@@ -702,6 +702,8 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       let covered, ticking = false, pausedByVisitor = false;
 
+      video.muted = true;
+
       const setControlLabel = (label) => {
         control.setAttribute('aria-label', label);
         control.title = label;
@@ -709,18 +711,22 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
 
       const syncPlayback = () => {
         control.hidden = motion.matches;
-        if (motion.matches || covered || pausedByVisitor || document.hidden) {
+        const shouldPlay = !motion.matches && !covered && !pausedByVisitor && !document.hidden;
+        video.autoplay = shouldPlay;
+        if (!shouldPlay) {
           video.pause();
           return;
         }
         if (!video.hasAttribute('src')) video.src = video.dataset.src;
-        video.play().catch(() => setControlLabel('Play video'));
+        video.play().catch(() => {
+          if (video.paused) setControlLabel('Play video');
+        });
       };
 
       video.addEventListener('playing', () => {
         video.classList.add('is-playing');
-        setControlLabel('Pause video');
       });
+      video.addEventListener('play', () => setControlLabel('Pause video'));
       video.addEventListener('pause', () => setControlLabel('Play video'));
       control.addEventListener('click', () => {
         pausedByVisitor = !video.paused;
