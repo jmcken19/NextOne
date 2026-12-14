@@ -153,7 +153,6 @@
     .apply-form-footer {
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
     .apply-form button[type="submit"] {
@@ -190,16 +189,19 @@
     .apply-form-note {
       font-size: 13px;
       color: var(--text-muted);
+      margin-top: 14px;
     }
 
     .form-status {
       font-size: 15px;
+    }
+    .form-status:not(:empty) {
+      margin-bottom: 14px;
       padding: 14px 16px;
       border-radius: 6px;
       background: var(--accent-light);
       color: var(--accent-active);
     }
-    .form-status[hidden] { display: none; }
     .form-status.error { background: #fdecec; color: #8a1c1c; }
 
     @media (max-width: 768px) {
@@ -211,6 +213,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- ░░ NAV ░░ -->
   <nav id="nav" class="solid" aria-label="Main navigation">
@@ -234,7 +237,7 @@
   </nav>
 
   <!-- ░░ MOBILE MENU ░░ -->
-  <div id="mobile-menu">
+  <div id="mobile-menu" inert>
     <ul>
       <li><a href="index.html#about">About</a></li>
       <li><a href="index.html#how-it-works">How It Works</a></li>
@@ -247,14 +250,14 @@
   </div>
 
   <!-- ░░ APPLY PAGE ░░ -->
-  <main class="apply-page">
+  <main class="apply-page" id="main-content" tabindex="-1">
     <div class="container">
       <div class="apply-inner">
 
         <div class="apply-type-tabs" role="tablist" aria-label="Application type">
           <button type="button" class="apply-type-tab active" data-panel="fellow" id="tab-fellow" aria-controls="panel-fellow" role="tab" aria-selected="true">Fellow</button>
-          <button type="button" class="apply-type-tab" data-panel="speaker" id="tab-speaker" aria-controls="panel-speaker" role="tab" aria-selected="false">Guest Speaker</button>
-          <button type="button" class="apply-type-tab" data-panel="leader" id="tab-leader" aria-controls="panel-leader" role="tab" aria-selected="false">Cohort Leader</button>
+          <button type="button" class="apply-type-tab" data-panel="speaker" id="tab-speaker" aria-controls="panel-speaker" role="tab" aria-selected="false" tabindex="-1">Guest Speaker</button>
+          <button type="button" class="apply-type-tab" data-panel="leader" id="tab-leader" aria-controls="panel-leader" role="tab" aria-selected="false" tabindex="-1">Cohort Leader</button>
         </div>
 
         <!-- ░ FELLOW APPLICATION ░ -->
@@ -272,12 +275,12 @@
 
             <div class="field-group">
               <label for="full_name">Full Name</label>
-              <input type="text" id="full_name" name="full_name" required />
+              <input type="text" id="full_name" name="full_name" autocomplete="name" required />
             </div>
 
             <div class="field-group">
               <label for="email">Email Address</label>
-              <input type="email" id="email" name="email" required />
+              <input type="email" id="email" name="email" autocomplete="email" spellcheck="false" required />
             </div>
 
             <div class="field-group">
@@ -323,7 +326,7 @@
             </div>
 
             <div class="apply-form-footer">
-              <p class="form-status" role="status" hidden></p>
+              <p class="form-status" role="status"></p>
               <button type="submit">Submit Application</button>
               <p class="apply-form-note">Applications are reviewed on a rolling&nbsp;basis.</p>
             </div>
@@ -347,12 +350,12 @@
 
             <div class="field-group">
               <label for="speaker_full_name">Full Name</label>
-              <input type="text" id="speaker_full_name" name="full_name" required />
+              <input type="text" id="speaker_full_name" name="full_name" autocomplete="name" required />
             </div>
 
             <div class="field-group">
               <label for="speaker_email">Email Address</label>
-              <input type="email" id="speaker_email" name="email" required />
+              <input type="email" id="speaker_email" name="email" autocomplete="email" spellcheck="false" required />
             </div>
 
             <div class="field-group">
@@ -366,14 +369,8 @@
             </div>
 
             <div class="field-group">
-              <label for="speaker_availability">Availability</label>
-              <select id="speaker_availability" name="availability" required>
-                <option value="" disabled selected>Select an option</option>
-                <option value="September">September</option>
-                <option value="October">October</option>
-                <option value="November">November</option>
-                <option value="Flexible / Any Month">Flexible / Any Month</option>
-              </select>
+              <label for="speaker_availability">When are you available?</label>
+              <input type="text" id="speaker_availability" name="availability" placeholder="e.g. Weekday evenings, Eastern time" required />
             </div>
 
             <div class="field-group">
@@ -387,7 +384,7 @@
             </div>
 
             <div class="apply-form-footer">
-              <p class="form-status" role="status" hidden></p>
+              <p class="form-status" role="status"></p>
               <button type="submit">Submit Application</button>
               <p class="apply-form-note">Speaker requests are reviewed on a rolling&nbsp;basis.</p>
             </div>
@@ -411,12 +408,12 @@
 
             <div class="field-group">
               <label for="leader_full_name">Full Name</label>
-              <input type="text" id="leader_full_name" name="full_name" required />
+              <input type="text" id="leader_full_name" name="full_name" autocomplete="name" required />
             </div>
 
             <div class="field-group">
               <label for="leader_email">Email Address</label>
-              <input type="email" id="leader_email" name="email" required />
+              <input type="email" id="leader_email" name="email" autocomplete="email" spellcheck="false" required />
             </div>
 
             <div class="field-group">
@@ -440,7 +437,7 @@
             </div>
 
             <div class="apply-form-footer">
-              <p class="form-status" role="status" hidden></p>
+              <p class="form-status" role="status"></p>
               <button type="submit">Submit Application</button>
               <p class="apply-form-note">Cohort leader applications are reviewed on a rolling&nbsp;basis.</p>
             </div>
@@ -501,7 +498,7 @@
       'use strict';
 
       /* Application type tabs (Fellow / Guest Speaker / Cohort Leader) */
-      const tabs = document.querySelectorAll('.apply-type-tab');
+      const tabs = [...document.querySelectorAll('.apply-type-tab')];
       const panels = document.querySelectorAll('.apply-panel');
 
       const showPanel = (name) => {
@@ -511,13 +508,29 @@
           const isActive = tab.dataset.panel === name;
           tab.classList.toggle('active', isActive);
           tab.setAttribute('aria-selected', String(isActive));
+          tab.tabIndex = isActive ? 0 : -1;
         });
       };
 
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          showPanel(tab.dataset.panel);
-          history.replaceState(null, '', '#' + tab.dataset.panel);
+      const activateTab = (tab) => {
+        showPanel(tab.dataset.panel);
+        history.replaceState(null, '', '#' + tab.dataset.panel);
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          let nextIndex;
+          switch (event.key) {
+            case 'ArrowRight': nextIndex = (index + 1) % tabs.length; break;
+            case 'ArrowLeft': nextIndex = (index + tabs.length - 1) % tabs.length; break;
+            case 'Home': nextIndex = 0; break;
+            case 'End': nextIndex = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          activateTab(tabs[nextIndex]);
+          tabs[nextIndex].focus();
         });
       });
 
@@ -530,9 +543,10 @@
 
         form.addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (button.disabled) return;
           button.disabled = true;
           button.textContent = 'Sending…';
-          status.hidden = true;
+          status.textContent = '';
           status.classList.remove('error');
           try {
             const res = await fetch(form.action, {
@@ -545,12 +559,11 @@
             status.textContent = 'Thanks! Your application was received. We will be in touch by email.';
             button.textContent = 'Submitted';
           } catch (err) {
-            status.textContent = 'Something went wrong sending your application. Please try again.';
+            status.textContent = 'We couldn’t send your application. Your answers are still here. Please try again.';
             status.classList.add('error');
             button.disabled = false;
             button.textContent = 'Submit Application';
           }
-          status.hidden = false;
         });
       });
     }());

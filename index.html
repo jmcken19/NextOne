@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="preload" as="image" href="./assets/hero-poster.jpg" fetchpriority="high">
   <style>
     /* ─── SECTION UTILITY ─────────────────────────── */
     section { padding: var(--section-py) 0; }
@@ -72,7 +73,6 @@
       transition: opacity 1.2s ease;
     }
     .hero-video.is-playing { opacity: 1; }
-    .hero-video.is-playing.loop-fade { opacity: 0; }
     /* Once the About card fully covers the hero, hide it so it can never
        peek through further down the page (e.g. when scrolling back up on phones) */
     #hero.is-covered { visibility: hidden; }
@@ -80,7 +80,9 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background:
+        radial-gradient(ellipse at center, rgba(7, 15, 28, 0.72) 0%, rgba(7, 15, 28, 0.57) 54%, rgba(7, 15, 28, 0.30) 100%),
+        linear-gradient(rgba(7, 15, 28, 0.32), transparent 25%);
       z-index: 1;
       pointer-events: none;
     }
@@ -161,6 +163,24 @@
       animation: heroScrollBounce 2.4s ease-in-out infinite;
     }
     .hero-scroll:hover { color: rgba(255, 255, 255, 0.85); }
+    .hero-video-control {
+      position: absolute;
+      z-index: 2;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: 16px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 6px;
+      background: #10192b;
+      color: var(--white);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hero-video-control:hover { background: #233555; }
+    .hero-video-control:focus-visible { outline-color: var(--white); }
     @keyframes heroScrollBounce {
       0%, 100% { transform: translateX(-50%) translateY(0); }
       55%       { transform: translateX(-50%) translateY(8px); }
@@ -407,11 +427,12 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .hero-video { display: none; }
+      .hero-video, .hero-video-control { display: none; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <!-- ░░ NAV ░░ -->
   <nav id="nav" aria-label="Main navigation">
@@ -435,7 +456,7 @@
   </nav>
 
   <!-- ░░ MOBILE MENU ░░ -->
-  <div id="mobile-menu">
+  <div id="mobile-menu" inert>
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#how-it-works">How It Works</a></li>
@@ -448,10 +469,10 @@
   </div>
 
   <!-- ░░ HERO ░░ -->
+  <main id="main-content" tabindex="-1">
   <section id="hero" aria-label="Introduction">
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="./assets/hero-poster.jpg" aria-hidden="true">
-      <source src="./assets/hero.mp4" type="video/mp4">
-    </video>
+    <video class="hero-video" muted loop playsinline preload="none" poster="./assets/hero-poster.jpg"
+      data-src="./assets/hero-loop.mp4" aria-hidden="true"></video>
     <div class="container">
       <div class="hero-inner">
         <h1 class="hero-headline">The NextOne is what counts.</h1>
@@ -470,6 +491,7 @@
         <polyline points="6 9 12 15 18 9"/>
       </svg>
     </a>
+    <button class="hero-video-control" type="button" hidden>Play video</button>
   </section>
 
   <!-- ░░ ABOUT ░░ -->
@@ -527,19 +549,19 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
       <div class="curriculum-grid">
 
         <div class="curriculum-card">
-          <span class="curriculum-month">September</span>
+          <span class="curriculum-month">Month 1</span>
           <h3 class="curriculum-sub">Resume &amp; Personal Brand</h3>
           <span class="curriculum-tag">Tailoring your resume, LinkedIn, and using AI to build a personal website.</span>
         </div>
 
         <div class="curriculum-card">
-          <span class="curriculum-month">October</span>
+          <span class="curriculum-month">Month 2</span>
           <h3 class="curriculum-sub">Internship Search &amp; Application Strategy</h3>
           <span class="curriculum-tag">Finding the right opportunities and reaching out the right way.</span>
         </div>
 
         <div class="curriculum-card">
-          <span class="curriculum-month">November</span>
+          <span class="curriculum-month">Month 3</span>
           <h3 class="curriculum-sub">Networking &amp; Interviewing</h3>
           <span class="curriculum-tag">Showing up confident and ready for every conversation.</span>
         </div>
@@ -579,6 +601,8 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
     </div>
   </section>
 
+
+  </main>
 
   <!-- ░░ FOOTER ░░ -->
   <footer id="footer">
@@ -623,42 +647,50 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
   </footer>
 
   <script>
-    /* Hero video: fade in once playing, fade out/in around each loop */
+    /* Load the background video only when it should play. */
     (function () {
       'use strict';
-      const video = document.querySelector('.hero-video');
-      if (!video) return;
-      video.addEventListener('playing', () => video.classList.add('is-playing'), { once: true });
-
-      /* Hide + pause the hero once the About section has slid fully over it */
       const hero = document.getElementById('hero');
       const about = document.getElementById('about');
-      let covered = false, ticking = false;
+      const video = document.querySelector('.hero-video');
+      const control = document.querySelector('.hero-video-control');
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let covered, ticking = false, pausedByVisitor = false;
+
+      const syncPlayback = () => {
+        control.hidden = motion.matches;
+        if (motion.matches || covered || pausedByVisitor || document.hidden) {
+          video.pause();
+          return;
+        }
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.play().catch(() => { control.textContent = 'Play video'; });
+      };
+
+      video.addEventListener('playing', () => {
+        video.classList.add('is-playing');
+        control.textContent = 'Pause video';
+      });
+      video.addEventListener('pause', () => { control.textContent = 'Play video'; });
+      control.addEventListener('click', () => {
+        pausedByVisitor = !video.paused;
+        syncPlayback();
+      });
+      motion.addEventListener('change', syncPlayback);
+      document.addEventListener('visibilitychange', syncPlayback);
+
       const update = () => {
         ticking = false;
         const nowCovered = about.getBoundingClientRect().top <= 0;
         if (nowCovered === covered) return;
         covered = nowCovered;
         hero.classList.toggle('is-covered', covered);
-        if (covered) video.pause();
-        else video.play().catch(() => {});
+        syncPlayback();
       };
       const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll, { passive: true });
       update();
-      let fading = false;
-      video.addEventListener('timeupdate', () => {
-        if (!video.duration) return;
-        const remaining = video.duration - video.currentTime;
-        if (remaining <= 1.5 && !fading) {
-          fading = true;
-          video.classList.add('loop-fade');
-        } else if (video.currentTime < 0.5 && fading) {
-          fading = false;
-          video.classList.remove('loop-fade');
-        }
-      });
     }());
   </script>
   <script src="site.js" defer></script>

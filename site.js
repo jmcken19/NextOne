@@ -20,6 +20,7 @@
     hamburger.setAttribute('aria-expanded', String(isOpen));
     hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
     mobileMenu.classList.toggle('open', isOpen);
+    mobileMenu.inert = !isOpen;
     document.body.style.overflow = isOpen ? 'hidden' : '';
   };
 
