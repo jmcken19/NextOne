@@ -69,10 +69,7 @@
       object-fit: cover;
       object-position: center;
       z-index: 0;
-      opacity: 0;
-      transition: opacity 1.2s ease;
     }
-    .hero-video.is-playing { opacity: 1; }
     /* Once the About card fully covers the hero, hide it so it can never
        peek through further down the page (e.g. when scrolling back up on phones) */
     #hero.is-covered { visibility: hidden; }
@@ -723,9 +720,6 @@ In volleyball, the game moves fast. Whether you just won or just lost, the only 
         });
       };
 
-      video.addEventListener('playing', () => {
-        video.classList.add('is-playing');
-      });
       video.addEventListener('play', () => setControlLabel('Pause video'));
       video.addEventListener('pause', () => setControlLabel('Play video'));
       control.addEventListener('click', () => {
